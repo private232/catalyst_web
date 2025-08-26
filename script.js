@@ -181,7 +181,7 @@ logoutBtn.addEventListener('click', () => {
 // Load posts from database based on user's year
 function loadPosts(year) {
     postsContainer.innerHTML = '<div class="post-card">جاري تحميل المنشورات...</div>';
-    const postsRef = database.ref(`posts/${year}`).orderByChild('timestamp');
+    const postsRef = database.ref(`posts/${year}`);
     
     postsRef.on('value', (snapshot) => {
         const postsData = snapshot.val();
@@ -195,7 +195,7 @@ function loadPosts(year) {
         const postsArray = Object.entries(postsData).map(([postId, post]) => ({
             postId,
             ...post
-        })).sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+        })).sort((a, b) => b.timestamp - a.timestamp); // Use numeric comparison for timestamps
 
         postsArray.forEach(post => {
             const postElement = createPostElement(post);
@@ -231,7 +231,7 @@ function createPostElement(post) {
     `;
 
     const likeBtn = postElement.querySelector('.like-btn');
-    likeBtn.addEventListener('click', () => toggleLike(post.postId));
+    likeBtn.addEventListener('click', () => toggleLike(post.postId, post.year));
 
     const user = auth.currentUser;
     if (user && post.likes && post.likes.includes(user.email)) {
@@ -392,20 +392,35 @@ async function toggleLike(postId) {
     const user = auth.currentUser;
     if (!user) return;
 
-    const postRef = database.ref('posts/' + postId);
+    const userRef = database.ref('users/' + user.uid);
+    const userSnapshot = await userRef.once('value');
+    const userData = userSnapshot.val();
+    const userYear = userData.year;
+
+    const postRef = database.ref(`posts/${userYear}/${postId}`);
     const snapshot = await postRef.once('value');
     const postData = snapshot.val();
 
     if (postData) {
         const likes = postData.likes || [];
         const userEmail = user.email;
+        const postElement = document.querySelector(`.like-btn[data-post-id="${postId}"]`).closest('.post-card');
+        const likeBtn = postElement.querySelector('.like-btn');
+        const likesCountSpan = postElement.querySelector('.likes-count');
+        const likeIcon = postElement.querySelector('.material-icons');
 
         if (likes.includes(userEmail)) {
             const newLikes = likes.filter(email => email !== userEmail);
             await postRef.update({ likes: newLikes });
+            likesCountSpan.textContent = newLikes.length;
+            likeBtn.classList.remove('liked');
+            likeIcon.textContent = 'favorite_border';
         } else {
             likes.push(userEmail);
             await postRef.update({ likes: likes });
+            likesCountSpan.textContent = likes.length;
+            likeBtn.classList.add('liked');
+            likeIcon.textContent = 'favorite';
 
             const interactionsRef = database.ref('interactions');
             await interactionsRef.push({

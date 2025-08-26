@@ -1,3 +1,21 @@
+/*
+ * CATALYST Stylesheet
+ *
+ * This file contains all the CSS styles for the CATALYST e-learning platform.
+ * It's structured with a focus on a clean, modern, and responsive design.
+ *
+ * Contents:
+ * - Root Variables for consistent theming.
+ * - General and Body Styles.
+ * - App Bar and Navigation.
+ * - Login Section and Forms.
+ * - Dashboard and Post Feed.
+ * - Post Components (Header, Content, Images, Footer).
+ * - Side Menu and Overlay.
+ * - Media Queries for responsiveness.
+ * - Security enhancements to prevent content inspection.
+ */
+
 :root {
     --primary-color: #6C5CE7;
     --secondary-color: #A29BFE;
@@ -14,7 +32,10 @@
 }
 
 body {
-    background: linear-gradient(to bottom, rgba(108, 92, 231, 0.1), var(--light-color));
+    /* ✨ This is the key change */
+    background: url('logo.png') no-repeat center center fixed; 
+    background-size: cover;
+    
     min-height: 100vh;
     color: var(--dark-color);
     direction: rtl; /* Set direction for the entire body */
@@ -42,11 +63,13 @@ body {
 }
 
 .login-form {
-    background-color: white;
+    /* ✨ Added a semi-transparent white background to make the form readable */
+    background-color: rgba(255, 255, 255, 0.85); 
     border-radius: 20px;
     padding: 20px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    margin-top: 30px;
+    /* 👇 This is the new line to move the box down */
+    margin-top: 250px;
 }
 
 .form-group {
@@ -206,7 +229,7 @@ body {
     cursor: pointer;
     display: flex;
     align-items: center;
-    margin-left: 15px; /* Change margin to left for RTL */
+    margin-left: 15px;
 }
 
 .like-btn.liked {

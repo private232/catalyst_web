@@ -64,6 +64,7 @@
         .back-btn img {
             width: 20px;
             height: 20px;
+            transform: scaleX(-1); /* يعكس السهم ليكون متجهًا لليسار */
         }
 
         .section-title {
@@ -253,7 +254,7 @@
 
     <div class="container">
         <div class="top-bar">
-            <button class="back-btn" onclick="history.back()">
+            <button class="back-btn" onclick="window.location.href = 'index.html';">
                 <img src="https://api.iconify.design/material-symbols:arrow-back-ios-new.svg?color=%232d3436" alt="Back">
                 رجوع
             </button>
@@ -394,20 +395,16 @@
                         ${isAdmin ? `
                         <div class="exam-actions">
                             <button class="icon-btn lock-btn" data-id="${examId}" data-locked="${isLocked}">
-                                <img src="${isLocked ? 'https://api.iconify.design/material-symbols:lock.svg?color=%236c5ce7' : 'https://api.iconify.design/material-symbols:lock-open.svg?color=%236c5ce7'}" alt="lock icon">
+                                <img src="${isLocked ? 'icons/lock.svg' : 'icons/lock-open.svg'}" alt="lock icon">
                             </button>
                             <button class="icon-btn delete-btn" data-id="${examId}">
-                                <img src="https://api.iconify.design/material-symbols:delete-forever.svg?color=%23d63031" alt="delete icon">
+                                <img src="icons/delete.svg" alt="delete icon">
                             </button>
                         </div>
                         ` : ''}
                     `;
 
-                    examCard.addEventListener('click', (e) => {
-                        // Avoid redirecting when clicking on an admin action button
-                        if (e.target.closest('.icon-btn')) return;
-                        handleExamClick(examId, examData);
-                    });
+                    examCard.addEventListener('click', () => handleExamClick(examId, examData));
                     
                     examListContainer.appendChild(examCard);
                 }
@@ -485,7 +482,7 @@
                 alert(isLocked ? 'تم فتح الامتحان.' : 'تم قفل الامتحان.');
                 // تحديث الأيقونة
                 lockBtn.dataset.locked = !isLocked;
-                lockBtn.querySelector('img').src = isLocked ? 'https://api.iconify.design/material-symbols:lock-open.svg?color=%236c5ce7' : 'https://api.iconify.design/material-symbols:lock.svg?color=%236c5ce7';
+                lockBtn.querySelector('img').src = isLocked ? 'icons/lock-open.svg' : 'icons/lock.svg';
             }
         });
 
@@ -494,33 +491,6 @@
         document.addEventListener('copy', event => event.preventDefault());
         document.addEventListener('cut', event => event.preventDefault());
         document.addEventListener('paste', event => event.preventDefault());
-
-        document.addEventListener('keydown', event => {
-            // منع F12
-            if (event.key === 'F12') {
-                event.preventDefault();
-            }
-            // منع Ctrl+Shift+I
-            if (event.ctrlKey && event.shiftKey && event.key === 'I') {
-                event.preventDefault();
-            }
-            // منع Ctrl+Shift+J
-            if (event.ctrlKey && event.shiftKey && event.key === 'J') {
-                event.preventDefault();
-            }
-            // منع Ctrl+U
-            if (event.ctrlKey && event.key === 'U') {
-                event.preventDefault();
-            }
-            // منع Cmd+Alt+I (لأجهزة Mac)
-            if (event.metaKey && event.altKey && event.key === 'I') {
-                event.preventDefault();
-            }
-            // منع Cmd+Alt+J (لأجهزة Mac)
-            if (event.metaKey && event.altKey && event.key === 'J') {
-                event.preventDefault();
-            }
-        });
     </script>
 </body>
 </html>
